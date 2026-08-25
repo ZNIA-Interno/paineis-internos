@@ -262,6 +262,10 @@ const SLA=1;                  // meta em minutos úteis — MSC tem IA responden
                                // a meta é apertada (mantenha igual à RESPOSTA_SLA_MIN do worker.js)
 const JANELA_DIAS=7;          // só conversas com atividade nos últimos N dias (tira backlog/fantasma antigo)
 const isZnia=n=> !!n && n.trim().toLowerCase()==='znia'; // Znia é a IA/bot, não conta como responsável humano no painel
+// zera o relógio temporariamente: ninguém marcado como "respondido", só para de contar espera
+// acumulada ANTES deste instante (backlog de quando o sync ficou fora do ar). Mensagem nova
+// do cliente depois disso volta a aparecer normal. Remova esta linha quando não precisar mais.
+const BACKLOG_CUTOFF=new Date('2026-08-25T16:37:10.000Z');
 // leitura resiliente: retenta em falha de rede / 5xx (transitório); 4xx não retenta
 async function fetchJSON(url,label){ let last; for(let i=0;i<3;i++){ try{ const r=await fetch(url); if(r.ok) return r.json(); if(r.status<500) throw new Error((label||url)+' → '+r.status); last=new Error((label||url)+' → '+r.status); }catch(e){ last=e; } if(i<2) await new Promise(res=>setTimeout(res,400*(i+1))); } throw last; }
 const BIZ_START=8, BIZ_END=17; // janela comercial (SP), seg–sex
@@ -363,8 +367,8 @@ async function load(){
   const wait=(rows||[]).map(c=>{
     const desde=c.aguardando_desde?new Date(c.aguardando_desde):now;
     const w=bizMinutes(desde, now);
-    return { id:c.id, contato:c.contato, fone:c.fone, resp:c.responsavel, desde:c.aguardando_desde, waited:w, prazo:fmtHM(addBizMinutes(desde, SLA)) };
-  }).filter(w=>w.waited>=SLA && !isZnia(w.resp)).sort((a,b)=>b.waited-a.waited);
+    return { id:c.id, contato:c.contato, fone:c.fone, resp:c.responsavel, desde:c.aguardando_desde, startAt:desde, waited:w, prazo:fmtHM(addBizMinutes(desde, SLA)) };
+  }).filter(w=>w.waited>=SLA && !isZnia(w.resp) && w.startAt>=BACKLOG_CUTOFF).sort((a,b)=>b.waited-a.waited);
 
   const aguardando=wait.length;
   // como só entra aqui quem já passou da meta, o corte "crítico" usa 2x a meta
