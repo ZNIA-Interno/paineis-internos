@@ -261,6 +261,7 @@ const SLA=1;                  // meta em minutos úteis — MSC tem IA responden
                                // só chega aqui quem a IA já transferiu pra um humano, então
                                // a meta é apertada (mantenha igual à RESPOSTA_SLA_MIN do worker.js)
 const JANELA_DIAS=7;          // só conversas com atividade nos últimos N dias (tira backlog/fantasma antigo)
+const isZnia=n=> !!n && n.trim().toLowerCase()==='znia'; // Znia é a IA/bot, não conta como responsável humano no painel
 // leitura resiliente: retenta em falha de rede / 5xx (transitório); 4xx não retenta
 async function fetchJSON(url,label){ let last; for(let i=0;i<3;i++){ try{ const r=await fetch(url); if(r.ok) return r.json(); if(r.status<500) throw new Error((label||url)+' → '+r.status); last=new Error((label||url)+' → '+r.status); }catch(e){ last=e; } if(i<2) await new Promise(res=>setTimeout(res,400*(i+1))); } throw last; }
 const BIZ_START=8, BIZ_END=17; // janela comercial (SP), seg–sex
@@ -363,7 +364,7 @@ async function load(){
     const desde=c.aguardando_desde?new Date(c.aguardando_desde):now;
     const w=bizMinutes(desde, now);
     return { id:c.id, contato:c.contato, fone:c.fone, resp:c.responsavel, desde:c.aguardando_desde, waited:w, prazo:fmtHM(addBizMinutes(desde, SLA)) };
-  }).filter(w=>w.waited>=SLA).sort((a,b)=>b.waited-a.waited);
+  }).filter(w=>w.waited>=SLA && !isZnia(w.resp)).sort((a,b)=>b.waited-a.waited);
 
   const aguardando=wait.length;
   // como só entra aqui quem já passou da meta, o corte "crítico" usa 2x a meta
@@ -428,7 +429,7 @@ async function loadRelatorio(){
     {cls:'red',  k:'Fora do prazo', v:(R.total-R.no_prazo), foot:'passaram de '+SLA+' min', ic:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'},
   ].map(p=>`<div class="kpi ${p.cls}"><div class="top"><div class="k">${p.k}</div><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">${p.ic}</svg></div></div><div class="v num">${p.v}</div><div class="foot">${p.foot}</div></div>`).join('');
 
-  const pr = d.por_responsavel || [];
+  const pr = (d.por_responsavel || []).filter(a=>!isZnia(a.nome));
   $('repResp').innerHTML = pr.length ? pr.map(a=>{
     const semDono=!a.nome; const c=przCls(a.pct);
     return `<tr>
@@ -439,7 +440,7 @@ async function loadRelatorio(){
     </tr>`;
   }).join('') : '<tr><td colspan="4" style="color:var(--muted);text-align:center;padding:18px">Sem respostas registradas ainda.</td></tr>';
 
-  const ev = d.eventos || [];
+  const ev = (d.eventos || []).filter(e=>!isZnia(e.responsavel));
   $('repEventos').innerHTML = ev.length ? ev.map(e=>{
     const ok = e.no_prazo; const dt = e.respondido_em ? new Date(e.respondido_em) : null;
     const quando = dt ? (String(dt.getDate?dt.getDate():'').padStart(2,'0')) : '';
