@@ -233,6 +233,7 @@
     <nav class="rnav">
       <a class="active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M12 7v3l2 1"/></svg><span class="tip">Tempo de Resposta</span></a>
       <a id="pcmscOpenBtn" style="position:relative"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span class="pcmsc-lockbadge"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1a4 4 0 0 0-4 4v3H7a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-9a2 2 0 0 0-2-2h-1V5a4 4 0 0 0-4-4zm-2 7V5a2 2 0 0 1 4 0v3z"/></svg></span><span class="tip">Painel Comercial</span></a>
+      <a id="pcmscHistOpenBtn" style="position:relative"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v5h5"/><path d="M3.05 13A9 9 0 1 0 6 5.3L3 8"/><path d="M12 7v5l4 2"/></svg><span class="pcmsc-lockbadge"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1a4 4 0 0 0-4 4v3H7a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-9a2 2 0 0 0-2-2h-1V5a4 4 0 0 0-4-4zm-2 7V5a2 2 0 0 1 4 0v3z"/></svg></span><span class="tip">Histórico</span></a>
     </nav>
   </aside>
 
@@ -596,7 +597,7 @@ setInterval(loadAll, 60000); // auto-refresh a cada 1 min (o sync do worker roda
   <div class="pcmsc-wrap">
     <div style="display:flex;align-items:center;justify-content:space-between">
       <div style="display:flex;align-items:baseline;gap:14px">
-        <h1>Painel comercial · conversas aguardando</h1>
+        <h1>Painel comercial · conversas não resolvidas</h1>
         <div class="pcmsc-back" id="pcmscBack">← Voltar ao Tempo de Resposta</div>
       </div>
       <div style="display:flex;align-items:center;gap:7px;font-size:12px;font-weight:700;color:#5FDFA0">
@@ -617,7 +618,7 @@ setInterval(loadAll, 60000); // auto-refresh a cada 1 min (o sync do worker roda
     </div>
 
     <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px">
-      <div class="pcmsc-glass pcmsc-stat"><b id="pcmscStTotal">—</b><span>conversas aguardando</span></div>
+      <div class="pcmsc-glass pcmsc-stat"><b id="pcmscStTotal">—</b><span>conversas não resolvidas</span></div>
       <div class="pcmsc-glass pcmsc-stat"><b id="pcmscStPend" style="color:#FFCE7A">—</b><span>com status pendente</span></div>
       <div class="pcmsc-glass pcmsc-stat"><b id="pcmscStIa" style="color:#8FE2FF">—</b><span>com a IA agora</span></div>
     </div>
@@ -642,35 +643,95 @@ setInterval(loadAll, 60000); // auto-refresh a cada 1 min (o sync do worker roda
   </div>
 </div>
 
+<div class="pcmsc-panel" id="pcmscHistPanel">
+  <div class="pcmsc-aurora"></div>
+  <div class="pcmsc-wrap">
+    <div style="display:flex;align-items:center;justify-content:space-between">
+      <div style="display:flex;align-items:baseline;gap:14px">
+        <h1>Histórico · conversas resolvidas</h1>
+        <div class="pcmsc-back" id="pcmscHistBack">← Voltar ao Tempo de Resposta</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:7px;font-size:12px;font-weight:700;color:#5FDFA0">
+        <span style="width:7px;height:7px;border-radius:999px;background:#5FDFA0;display:inline-block;box-shadow:0 0 10px #5FDFA0"></span>
+        <span id="pcmscHistStamp">carregando…</span>
+      </div>
+    </div>
+
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+      <div class="pcmsc-pill" id="pcmscHistFilFilial">Filial: <span data-val style="color:#fff">Todas</span></div>
+      <div class="pcmsc-pill" id="pcmscHistFilAgente">Resolvido por: <span data-val style="color:#fff">Todos</span></div>
+      <div class="pcmsc-pill" id="pcmscHistFilOrigem">Origem: <span data-val style="color:#fff">Todas</span></div>
+      <div style="margin-left:auto;display:flex;align-items:center;gap:16px">
+        <span id="pcmscHistFilCount" style="font-size:12px;color:var(--mut);font-weight:600"></span>
+        <span id="pcmscHistFilClear" style="font-size:12.5px;font-weight:700;color:#6ED4F2;cursor:pointer">Limpar filtros</span>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px">
+      <div class="pcmsc-glass pcmsc-stat"><b id="pcmscHistStTotal">—</b><span>resolvidas no histórico</span></div>
+      <div class="pcmsc-glass pcmsc-stat"><b id="pcmscHistStHoje" style="color:#8FE2FF">—</b><span>resolvidas hoje</span></div>
+      <div class="pcmsc-glass pcmsc-stat"><b id="pcmscHistStMedia" style="color:#FFCE7A">—</b><span>espera média antes de resolver</span></div>
+    </div>
+
+    <div class="pcmsc-glass pcmsc-board">
+      <div class="scroller">
+        <table class="pcmsc-t">
+          <thead><tr>
+            <th scope="col" class="sortable" data-sort="cliente" style="width:17%">Cliente<span class="arrow">⇅</span></th>
+            <th scope="col" class="sortable" data-sort="resolvido" style="width:13%">Resolvido em<span class="arrow">⇅</span></th>
+            <th scope="col" class="sortable" data-sort="espera" style="width:14%">Esperou antes de resolver<span class="arrow">⇅</span></th>
+            <th scope="col" class="sortable" data-sort="agente" style="width:14%">Resolvido por<span class="arrow">⇅</span></th>
+            <th scope="col" class="sortable" data-sort="filial" style="width:13%">Filial<span class="arrow">⇅</span></th>
+            <th scope="col" class="sortable" data-sort="origem" style="width:11%">Origem<span class="arrow">⇅</span></th>
+            <th scope="col" style="width:8%"></th>
+          </tr></thead>
+          <tbody id="pcmscHistTbody"><tr><td colspan="7" class="pcmsc-empty">carregando histórico…</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
 <script>
 (function(){
   var PASSWORD = "msc2026";
   var openBtn = document.getElementById("pcmscOpenBtn");
+  var histOpenBtn = document.getElementById("pcmscHistOpenBtn");
   var modal = document.getElementById("pcmscModal");
   var pwInput = document.getElementById("pcmscPwInput");
   var err = document.getElementById("pcmscErr");
   var enterBtn = document.getElementById("pcmscEnter");
   var cancelBtn = document.getElementById("pcmscCancel");
   var panel = document.getElementById("pcmscPanel");
+  var histPanel = document.getElementById("pcmscHistPanel");
   var backBtn = document.getElementById("pcmscBack");
+  var histBackBtn = document.getElementById("pcmscHistBack");
+  var pendingTarget = "painel";
 
-  function openModal(){ modal.classList.add("show"); err.classList.remove("show"); pwInput.value = ""; pwInput.focus(); }
+  function openModal(target){ pendingTarget = target || "painel"; modal.classList.add("show"); err.classList.remove("show"); pwInput.value = ""; pwInput.focus(); }
   function closeModal(){ modal.classList.remove("show"); }
   function tryEnter(){
     if (pwInput.value === PASSWORD) {
       closeModal();
-      panel.classList.add("show");
-      if (window.pcmscLoad) window.pcmscLoad();
+      if (pendingTarget === "historico") {
+        histPanel.classList.add("show");
+        if (window.pcmscHistLoad) window.pcmscHistLoad();
+      } else {
+        panel.classList.add("show");
+        if (window.pcmscLoad) window.pcmscLoad();
+      }
     } else {
       err.classList.add("show");
     }
   }
 
-  if (openBtn) openBtn.addEventListener("click", openModal);
+  if (openBtn) openBtn.addEventListener("click", function(){ openModal("painel"); });
+  if (histOpenBtn) histOpenBtn.addEventListener("click", function(){ openModal("historico"); });
   if (cancelBtn) cancelBtn.addEventListener("click", closeModal);
   if (enterBtn) enterBtn.addEventListener("click", tryEnter);
   if (pwInput) pwInput.addEventListener("keydown", function(e){ if (e.key === "Enter") tryEnter(); });
   if (backBtn) backBtn.addEventListener("click", function(){ panel.classList.remove("show"); });
+  if (histBackBtn) histBackBtn.addEventListener("click", function(){ histPanel.classList.remove("show"); });
 })();
 
 /* Painel Comercial — dados reais (Chatwoot conta 68, via n8n) */
@@ -722,7 +783,7 @@ setInterval(loadAll, 60000); // auto-refresh a cada 1 min (o sync do worker roda
 
   function renderRows(){
     if (!cache.length){
-      tbody.innerHTML = '<tr><td colspan="8" class="pcmsc-empty">nenhuma conversa aguardando agora</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="8" class="pcmsc-empty">nenhuma conversa em aberto agora</td></tr>';
       if (countEl) countEl.textContent = "0 de 0";
       return;
     }
@@ -858,6 +919,196 @@ setInterval(loadAll, 60000); // auto-refresh a cada 1 min (o sync do worker roda
     });
   };
   setInterval(function(){ if (panel.classList.contains("show")) window.pcmscLoad(); }, 60000);
+})();
+
+/* Histórico — conversas resolvidas (Chatwoot conta 68, via n8n) */
+(function(){
+  var PCMSC_HIST_WEBHOOK = "https://n8n-webhook.integracao-ls.site/webhook/msc-painel-historico";
+  var panel = document.getElementById("pcmscHistPanel");
+  var tbody = document.getElementById("pcmscHistTbody");
+  var stamp = document.getElementById("pcmscHistStamp");
+  var countEl = document.getElementById("pcmscHistFilCount");
+  var stTotal = document.getElementById("pcmscHistStTotal");
+  var stHoje = document.getElementById("pcmscHistStHoje");
+  var stMedia = document.getElementById("pcmscHistStMedia");
+
+  var pillFilial = document.getElementById("pcmscHistFilFilial");
+  var pillAgente = document.getElementById("pcmscHistFilAgente");
+  var pillOrigem = document.getElementById("pcmscHistFilOrigem");
+  var clearBtn = document.getElementById("pcmscHistFilClear");
+
+  var state = { filial: "Todas", agente: "Todos", origem: "Todas" };
+  var sortState = { key: "resolvido", dir: -1 };
+  var cache = [];
+  var loaded = false;
+
+  function esc(s){
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+      return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c];
+    });
+  }
+  function fmtDate(epoch){
+    if (!epoch) return "—";
+    var d = new Date(epoch * 1000);
+    if (isNaN(d.getTime())) return "—";
+    return d.toLocaleString("pt-BR", { day:"2-digit", month:"2-digit", hour:"2-digit", minute:"2-digit" });
+  }
+  function isToday(epoch){
+    if (!epoch) return false;
+    var d = new Date(epoch * 1000), n = new Date();
+    return d.getFullYear() === n.getFullYear() && d.getMonth() === n.getMonth() && d.getDate() === n.getDate();
+  }
+  function fmtEspera(min){
+    if (min === null || min === undefined || min < 0) return { label:"—", cls:"pcmsc-esp-none", dot:false };
+    if (min === 0) return { label:"agora", cls:"pcmsc-esp-ok", dot:true };
+    if (min < 60) return { label:min + " min", cls: min < 16 ? "pcmsc-esp-ok" : (min < 30 ? "pcmsc-esp-warn" : "pcmsc-esp-risk"), dot:true };
+    if (min < 1440) return { label: Math.floor(min/60) + "h" + (min % 60 ? (min % 60) + "min" : ""), cls:"pcmsc-esp-risk", dot:true };
+    return { label: Math.floor(min/1440) + "d " + Math.floor((min % 1440)/60) + "h", cls:"pcmsc-esp-risk", dot:true };
+  }
+  function origemChip(o){
+    if (o === "WhatsApp") return "pcmsc-chip-wa";
+    if (o === "Instagram") return "pcmsc-chip-ig";
+    if (o === "Facebook") return "pcmsc-chip-fb";
+    return "pcmsc-chip-ag";
+  }
+
+  function renderRows(){
+    if (!cache.length){
+      tbody.innerHTML = '<tr><td colspan="7" class="pcmsc-empty">nenhuma conversa resolvida registrada ainda</td></tr>';
+      if (countEl) countEl.textContent = "0 de 0";
+      return;
+    }
+    tbody.innerHTML = cache.map(function(r){
+      var esp = fmtEspera(r.espera_min_antes_resolver);
+      var dot = esp.dot ? '<span class="dot"></span>' : "";
+      var agChip = r.agente === "IA" ? '<span class="pcmsc-chip pcmsc-chip-ia">IA</span>' : '<span class="pcmsc-chip pcmsc-chip-ag">' + esc(r.agente) + '</span>';
+      var ogChip = '<span class="pcmsc-chip ' + origemChip(r.origem) + '">' + esc(r.origem) + '</span>';
+      return '<tr data-filial="' + esc(r.filial) + '" data-agente="' + esc(r.agente) + '" data-origem="' + esc(r.origem) + '"' +
+        ' data-cliente="' + esc((r.cliente || "").toLowerCase()) + '" data-resolvido="' + (r.resolvido_em || 0) + '" data-espera="' + (r.espera_min_antes_resolver == null ? -1 : r.espera_min_antes_resolver) + '">' +
+        '<td style="font-weight:700;color:#fff">' + esc(r.cliente) + '</td>' +
+        '<td style="color:var(--mut)">' + fmtDate(r.resolvido_em) + '</td>' +
+        '<td><span class="pcmsc-esp ' + esp.cls + '">' + dot + esp.label + '</span></td>' +
+        '<td>' + agChip + '</td>' +
+        '<td>' + esc(r.filial) + '</td>' +
+        '<td>' + ogChip + '</td>' +
+        '<td><a href="' + esc(r.chatwoot_url) + '" target="_blank" rel="noopener" class="pcmsc-openbtn">Abrir ↗</a></td>' +
+        '</tr>';
+    }).join("");
+    applyFilters();
+    applySort();
+  }
+
+  function uniqueVals(attr){
+    var rows = Array.prototype.slice.call(tbody.querySelectorAll("tr[data-filial]"));
+    var seen = {};
+    rows.forEach(function(r){ var v = r.dataset[attr]; if (v) seen[v] = true; });
+    return Object.keys(seen).sort();
+  }
+  function closeAllDd(){
+    document.querySelectorAll(".pcmsc-dd").forEach(function(d){ d.classList.remove("show"); });
+  }
+  function buildDropdown(pill, options, onPick){
+    var old = pill.querySelector(".pcmsc-dd");
+    if (old) old.remove();
+    var dd = document.createElement("div");
+    dd.className = "pcmsc-dd";
+    options.forEach(function(opt){
+      var o = document.createElement("div");
+      o.className = "opt";
+      o.textContent = opt;
+      o.addEventListener("click", function(e){ e.stopPropagation(); onPick(opt); closeAllDd(); });
+      dd.appendChild(o);
+    });
+    pill.appendChild(dd);
+    return dd;
+  }
+  function rebuildDropdowns(){
+    var ddFilial = buildDropdown(pillFilial, ["Todas"].concat(uniqueVals("filial")), function(v){
+      state.filial = v; pillFilial.querySelector("[data-val]").textContent = v; applyFilters();
+    });
+    var ddAgente = buildDropdown(pillAgente, ["Todos"].concat(uniqueVals("agente")), function(v){
+      state.agente = v; pillAgente.querySelector("[data-val]").textContent = v; applyFilters();
+    });
+    var ddOrigem = buildDropdown(pillOrigem, ["Todas"].concat(uniqueVals("origem")), function(v){
+      state.origem = v; pillOrigem.querySelector("[data-val]").textContent = v; applyFilters();
+    });
+    pillFilial.onclick = function(e){ e.stopPropagation(); var o = ddFilial.classList.contains("show"); closeAllDd(); if (!o) ddFilial.classList.add("show"); };
+    pillAgente.onclick = function(e){ e.stopPropagation(); var o = ddAgente.classList.contains("show"); closeAllDd(); if (!o) ddAgente.classList.add("show"); };
+    pillOrigem.onclick = function(e){ e.stopPropagation(); var o = ddOrigem.classList.contains("show"); closeAllDd(); if (!o) ddOrigem.classList.add("show"); };
+  }
+  function applyFilters(){
+    var rows = Array.prototype.slice.call(tbody.querySelectorAll("tr[data-filial]"));
+    var shown = 0;
+    rows.forEach(function(r){
+      var okFilial = state.filial === "Todas" || r.dataset.filial === state.filial;
+      var okAgente = state.agente === "Todos" || r.dataset.agente === state.agente;
+      var okOrigem = state.origem === "Todas" || r.dataset.origem === state.origem;
+      var vis = okFilial && okAgente && okOrigem;
+      r.style.display = vis ? "" : "none";
+      if (vis) shown++;
+    });
+    if (countEl) countEl.textContent = shown + " de " + rows.length;
+  }
+  function applySort(){
+    if (!sortState.key) return;
+    var rows = Array.prototype.slice.call(tbody.querySelectorAll("tr[data-filial]"));
+    rows.sort(function(a, b){
+      var va = a.dataset[sortState.key], vb = b.dataset[sortState.key];
+      var na = parseFloat(va), nb = parseFloat(vb);
+      if (!isNaN(na) && !isNaN(nb)) { va = na; vb = nb; }
+      if (va < vb) return -1 * sortState.dir;
+      if (va > vb) return 1 * sortState.dir;
+      return 0;
+    }).forEach(function(r){ tbody.appendChild(r); });
+  }
+
+  if (clearBtn) clearBtn.addEventListener("click", function(){
+    state.filial = "Todas"; state.agente = "Todos"; state.origem = "Todas";
+    pillFilial.querySelector("[data-val]").textContent = "Todas";
+    pillAgente.querySelector("[data-val]").textContent = "Todos";
+    pillOrigem.querySelector("[data-val]").textContent = "Todas";
+    applyFilters();
+  });
+  document.querySelectorAll("#pcmscHistPanel th.sortable").forEach(function(th){
+    th.addEventListener("click", function(){
+      var key = th.dataset.sort;
+      if (sortState.key === key) { sortState.dir *= -1; } else { sortState.key = key; sortState.dir = 1; }
+      document.querySelectorAll("#pcmscHistPanel th.sortable .arrow").forEach(function(a){ a.classList.remove("active"); a.textContent = "⇅"; });
+      var arrow = th.querySelector(".arrow");
+      if (arrow) { arrow.classList.add("active"); arrow.textContent = sortState.dir === 1 ? "▲" : "▼"; }
+      applySort();
+    });
+  });
+  document.addEventListener("click", closeAllDd);
+
+  window.pcmscHistLoad = function(){
+    if (stamp) stamp.textContent = loaded ? "atualizando…" : "carregando…";
+    fetch(PCMSC_HIST_WEBHOOK, { cache: "no-store" }).then(function(res){
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      return res.json();
+    }).then(function(data){
+      cache = Array.isArray(data.rows) ? data.rows : [];
+      loaded = true;
+      renderRows();
+      rebuildDropdowns();
+      if (stTotal) stTotal.textContent = cache.length;
+      if (stHoje) stHoje.textContent = cache.filter(function(r){ return isToday(r.resolvido_em); }).length;
+      if (stMedia) {
+        var comEspera = cache.filter(function(r){ return r.espera_min_antes_resolver != null && r.espera_min_antes_resolver >= 0; });
+        if (comEspera.length) {
+          var media = Math.round(comEspera.reduce(function(s, r){ return s + r.espera_min_antes_resolver; }, 0) / comEspera.length);
+          stMedia.textContent = fmtEspera(media).label;
+        } else {
+          stMedia.textContent = "—";
+        }
+      }
+      if (stamp) stamp.textContent = "atualizado agora";
+    }).catch(function(e){
+      if (stamp) stamp.textContent = "erro ao carregar (" + e.message + ")";
+      if (!loaded) tbody.innerHTML = '<tr><td colspan="7" class="pcmsc-empty">não foi possível carregar o histórico agora. Tente atualizar a página.</td></tr>';
+    });
+  };
+  setInterval(function(){ if (panel.classList.contains("show")) window.pcmscHistLoad(); }, 60000);
 })();
 </script>
 </body>
