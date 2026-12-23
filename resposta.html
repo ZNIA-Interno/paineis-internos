@@ -172,21 +172,58 @@
   .pcmsc-actions{display:flex; gap:10px; justify-content:flex-end; margin-top:2px}
   .pcmsc-actions .cancel{padding:10px 16px; border-radius:10px; font-size:13.5px; font-weight:700; color:var(--muted); cursor:pointer}
   .pcmsc-actions .enter{padding:10px 20px; border-radius:10px; background:var(--azure); color:#fff; font-size:13.5px; font-weight:700; cursor:pointer}
-  .pcmsc-panel{display:none; position:fixed; inset:0; background:#0A1420; color:#E7EDF4; z-index:150; flex-direction:column; padding:24px 32px; gap:16px; overflow:auto}
+  .pcmsc-panel{display:none; position:fixed; inset:0; background:#070B14; color:#EDF2FB; z-index:150; overflow:hidden;
+    --a1:#6ED4F2; --a2:#1183C4; --txt:#EDF2FB; --mut:#93A8C7}
   .pcmsc-panel.show{display:flex}
+  .pcmsc-panel *{box-sizing:border-box}
+  .pcmsc-aurora{position:absolute; inset:0; z-index:0; pointer-events:none;
+    background:radial-gradient(640px 640px at -8% -20%,rgba(15,76,129,.55),transparent 62%),
+    radial-gradient(600px 600px at 108% 0%,rgba(17,131,196,.38),transparent 62%),
+    radial-gradient(640px 480px at 40% 110%,rgba(30,142,90,.20),transparent 64%)}
+  .pcmsc-wrap{position:relative; z-index:1; display:flex; flex-direction:column; height:100%; width:100%; padding:24px 32px; gap:14px; overflow:auto; font-family:'Inter',-apple-system,sans-serif}
+  .pcmsc-glass{border-radius:18px; background:linear-gradient(145deg,rgba(255,255,255,.09),rgba(255,255,255,.03)); border:1px solid rgba(255,255,255,.14);
+    backdrop-filter:blur(16px) saturate(1.4); -webkit-backdrop-filter:blur(16px) saturate(1.4);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 18px 44px rgba(0,0,0,.38)}
   .pcmsc-panel h1{margin:0; font-size:21px; font-weight:800; letter-spacing:-.01em; color:#F4F7FA}
-  .pcmsc-back{font-size:12.5px; font-weight:700; color:#4FB6EE; cursor:pointer}
-  .pcmsc-pill{display:inline-flex; align-items:center; gap:6px; background:#101D2E; border:1px solid #1C2E44; border-radius:9px; padding:8px 13px; font-size:12.5px; font-weight:600; color:#B9C7D6}
-  .pcmsc-toggle{display:inline-flex; align-items:center; gap:7px; border:1px solid #1C2E44; border-radius:9px; padding:8px 13px; font-size:12.5px; font-weight:600; color:#B9C7D6}
+  .pcmsc-back{font-size:12.5px; font-weight:700; color:#6ED4F2; cursor:pointer}
+  .pcmsc-stat{padding:16px 20px}
+  .pcmsc-stat b{display:block; font-size:30px; line-height:1; letter-spacing:-.02em}
+  .pcmsc-stat span{color:var(--mut); font-size:11px; text-transform:uppercase; letter-spacing:.05em; font-weight:600}
+  .pcmsc-pill{display:inline-flex; align-items:center; gap:6px; background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.14); border-radius:999px; padding:8px 14px; font-size:12.5px; font-weight:600; color:#C7D6EC; position:relative; cursor:pointer; user-select:none}
+  .pcmsc-toggle{display:inline-flex; align-items:center; gap:7px; border:1px solid rgba(255,255,255,.14); border-radius:999px; padding:8px 14px; font-size:12.5px; font-weight:600; color:#C7D6EC; cursor:pointer; user-select:none}
+  .pcmsc-toggle .chk{width:14px; height:14px; border-radius:4px; border:1.5px solid #93A8C7; display:inline-block; transition:.15s}
+  .pcmsc-toggle .chk.on{background:linear-gradient(135deg,#8FE2FF,#1183C4); border-color:transparent; box-shadow:0 0 0 3px rgba(111,212,242,.18)}
+  .pcmsc-dd{position:absolute; top:calc(100% + 8px); left:0; min-width:160px; background:#0E1826; border:1px solid rgba(255,255,255,.16); border-radius:12px; padding:6px; box-shadow:0 18px 40px rgba(0,0,0,.5); z-index:50; display:none; max-height:240px; overflow:auto}
+  .pcmsc-dd.show{display:block}
+  .pcmsc-dd .opt{padding:8px 11px; border-radius:8px; font-size:12.5px; font-weight:600; color:#D7E2F2; cursor:pointer; white-space:nowrap}
+  .pcmsc-dd .opt:hover{background:rgba(255,255,255,.08)}
   table.pcmsc-t{border-collapse:separate; border-spacing:0; overflow:clip; border-radius:10px; width:100%; font-size:13px}
-  table.pcmsc-t th{text-align:left; font-size:10.5px; font-weight:700; color:#5B718A; text-transform:uppercase; letter-spacing:.03em; padding:9px 10px; border-bottom:1px solid #243449; background:#0D1927}
-  table.pcmsc-t td{padding:11px 10px; border-bottom:1px solid #16263B; color:#C7D3E0; vertical-align:middle}
+  table.pcmsc-t th{text-align:left; font-size:10px; font-weight:700; color:var(--mut); text-transform:uppercase; letter-spacing:.05em; padding:10px 12px; border-bottom:1px solid rgba(255,255,255,.1)}
+  table.pcmsc-t td{padding:11px 12px; border-bottom:1px solid rgba(255,255,255,.06); color:#D7E2F2; vertical-align:middle}
   table.pcmsc-t tbody tr:last-child td{border-bottom:none}
-  .pcmsc-ia{display:inline-flex; align-items:center; gap:6px; color:#4FB6EE; font-weight:800}
-  .pcmsc-who{display:inline-block; font-size:10.5px; font-weight:800; padding:2px 8px; border-radius:999px; margin-left:7px}
-  .pcmsc-who-cli{background:rgba(240,182,76,.16); color:#F0B64C}
-  .pcmsc-who-nos{background:rgba(74,222,145,.14); color:#4ADE91}
-  .pcmsc-ch{font-size:12.5px; font-weight:600}
+  table.pcmsc-t tbody tr:hover td{background:rgba(255,255,255,.03)}
+  table.pcmsc-t th.sortable{cursor:pointer; user-select:none}
+  table.pcmsc-t th.sortable:hover{color:var(--txt)}
+  table.pcmsc-t th .arrow{display:inline-block; margin-left:4px; font-size:9px; opacity:.35}
+  table.pcmsc-t th .arrow.active{opacity:1; color:var(--a1)}
+  .pcmsc-chip{display:inline-flex; align-items:center; border-radius:999px; padding:4px 11px; font-size:11.5px; font-weight:700; box-shadow:0 6px 16px rgba(0,0,0,.3),0 0 0 1px rgba(255,255,255,.1) inset; white-space:nowrap}
+  .pcmsc-chip-ia{background:linear-gradient(135deg,#8FE2FF,#1183C4); color:#04202E}
+  .pcmsc-chip-ag{background:linear-gradient(135deg,#7E8CB4,#4A5E78); color:#fff}
+  .pcmsc-chip-wa{background:linear-gradient(135deg,#5FDFA0,#1E8E5A); color:#04301D}
+  .pcmsc-chip-ig{background:linear-gradient(135deg,#F28BC4,#DB2777); color:#fff}
+  .pcmsc-chip-fb{background:linear-gradient(135deg,#7E96FF,#3B5998); color:#fff}
+  .pcmsc-chip-cli{background:linear-gradient(135deg,#FFCE7A,#F0B64C); color:#2B1700}
+  .pcmsc-esp{display:inline-flex; align-items:center; gap:6px; font-weight:700; font-size:12.5px}
+  .pcmsc-esp .dot{width:6px; height:6px; border-radius:999px; display:inline-block; flex:none}
+  .pcmsc-esp-ok{color:#5FDFA0} .pcmsc-esp-ok .dot{background:#5FDFA0; box-shadow:0 0 8px #5FDFA0}
+  .pcmsc-esp-warn{color:#FFCE7A} .pcmsc-esp-warn .dot{background:#FFCE7A; box-shadow:0 0 8px #FFCE7A}
+  .pcmsc-esp-risk{color:#FF8E8E} .pcmsc-esp-risk .dot{background:#FF8E8E; box-shadow:0 0 8px #FF8E8E}
+  .pcmsc-esp-none{color:var(--mut); font-weight:600}
+  .pcmsc-openbtn{display:inline-flex; align-items:center; gap:5px; background:rgba(110,212,242,.14); color:var(--a1); border:1px solid rgba(110,212,242,.35); border-radius:8px; padding:5px 10px; font-size:11.5px; font-weight:700; text-decoration:none; white-space:nowrap}
+  .pcmsc-openbtn:hover{background:rgba(110,212,242,.26)}
+  .pcmsc-board{flex:1; min-height:0; padding:14px 16px; display:flex; flex-direction:column; overflow:hidden}
+  .pcmsc-board .scroller{flex:1; min-height:0; overflow:auto}
+  .pcmsc-empty{color:var(--mut); font-size:13px; padding:24px; text-align:center}
 </style>
 </head>
 <body>
@@ -555,44 +592,53 @@ setInterval(loadAll, 60000); // auto-refresh a cada 1 min (o sync do worker roda
 </div>
 
 <div class="pcmsc-panel" id="pcmscPanel">
-  <div style="display:flex;align-items:baseline;justify-content:space-between">
-    <div style="display:flex;align-items:baseline;gap:14px">
-      <h1>Painel comercial · todas as conversas</h1>
-      <div class="pcmsc-back" id="pcmscBack">← Voltar ao Tempo de Resposta</div>
+  <div class="pcmsc-aurora"></div>
+  <div class="pcmsc-wrap">
+    <div style="display:flex;align-items:center;justify-content:space-between">
+      <div style="display:flex;align-items:baseline;gap:14px">
+        <h1>Painel comercial · conversas aguardando</h1>
+        <div class="pcmsc-back" id="pcmscBack">← Voltar ao Tempo de Resposta</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:7px;font-size:12px;font-weight:700;color:#5FDFA0">
+        <span style="width:7px;height:7px;border-radius:999px;background:#5FDFA0;display:inline-block;box-shadow:0 0 10px #5FDFA0"></span>
+        <span id="pcmscStamp">carregando…</span>
+      </div>
     </div>
-    <div style="display:flex;align-items:center;gap:7px;font-size:12px;font-weight:700;color:#4ADE91">
-      <span style="width:7px;height:7px;border-radius:999px;background:#4ADE91;display:inline-block"></span> Atualizado agora
+
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+      <div class="pcmsc-pill" id="pcmscFilFilial">Filial: <span data-val style="color:#fff">Todas</span></div>
+      <div class="pcmsc-pill" id="pcmscFilAgente">Agente: <span data-val style="color:#fff">Todos</span></div>
+      <div class="pcmsc-pill" id="pcmscFilOrigem">Origem: <span data-val style="color:#fff">Todas</span></div>
+      <div class="pcmsc-toggle" id="pcmscFilIa"><span class="chk"></span> Somente com a IA</div>
+      <div style="margin-left:auto;display:flex;align-items:center;gap:16px">
+        <span id="pcmscFilCount" style="font-size:12px;color:var(--mut);font-weight:600"></span>
+        <span id="pcmscFilClear" style="font-size:12.5px;font-weight:700;color:#6ED4F2;cursor:pointer">Limpar filtros</span>
+      </div>
     </div>
-  </div>
-  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-    <div class="pcmsc-pill">Filial: <span style="color:#F4F7FA">Todas</span></div>
-    <div class="pcmsc-pill">Agente: <span style="color:#F4F7FA">Todos</span></div>
-    <div class="pcmsc-toggle"><span style="width:14px;height:14px;border-radius:4px;border:1.5px solid #5B718A;display:inline-block"></span> Somente com a IA</div>
-    <div style="margin-left:auto;font-size:12.5px;font-weight:700;color:#4FB6EE;cursor:default">Limpar filtros</div>
-  </div>
-  <div style="border:1px solid #1C2E44;border-radius:10px;overflow:auto">
-    <table class="pcmsc-t">
-      <thead><tr>
-        <th scope="col" style="width:18%">Cliente</th>
-        <th scope="col" style="width:14%">1º contato</th>
-        <th scope="col" style="width:22%">Última atividade</th>
-        <th scope="col" style="width:16%">Com quem</th>
-        <th scope="col" style="width:14%">Filial</th>
-        <th scope="col" style="width:16%">Origem</th>
-      </tr></thead>
-      <tbody>
-        <tr><td style="font-weight:700;color:#F4F7FA">Rogério Nunes</td><td style="color:#8FA1B5">19/12 09:14</td><td style="color:#C7D3E0">22/12 14:10<span class="pcmsc-who pcmsc-who-cli">Cliente</span></td><td><span class="pcmsc-ia">IA</span></td><td style="color:#C7D3E0">Maringá</td><td class="pcmsc-ch" style="color:#4ADE91">WhatsApp</td></tr>
-        <tr><td style="font-weight:700;color:#F4F7FA">Beatriz Souza</td><td style="color:#8FA1B5">20/12 11:02</td><td style="color:#C7D3E0">22/12 13:40<span class="pcmsc-who pcmsc-who-cli">Cliente</span></td><td style="color:#E7EDF4;font-weight:600">Jaqueline</td><td style="color:#C7D3E0">Floresta</td><td class="pcmsc-ch" style="color:#E88BC2">Instagram</td></tr>
-        <tr><td style="font-weight:700;color:#F4F7FA">Marcos Vinícius</td><td style="color:#8FA1B5">21/12 16:20</td><td style="color:#C7D3E0">22/12 14:25<span class="pcmsc-who pcmsc-who-cli">Cliente</span></td><td style="color:#E7EDF4;font-weight:600">Dani</td><td style="color:#C7D3E0">Maringá</td><td class="pcmsc-ch" style="color:#4ADE91">WhatsApp</td></tr>
-        <tr><td style="font-weight:700;color:#F4F7FA">Ana Clara Ferreira</td><td style="color:#8FA1B5">22/12 10:05</td><td style="color:#C7D3E0">22/12 14:28<span class="pcmsc-who pcmsc-who-cli">Cliente</span></td><td><span class="pcmsc-ia">IA</span></td><td style="color:#C7D3E0">Mandaguaçu</td><td class="pcmsc-ch" style="color:#6FA8E8">Facebook</td></tr>
-        <tr><td style="font-weight:700;color:#F4F7FA">João Pedro Lima</td><td style="color:#8FA1B5">18/12 15:40</td><td style="color:#C7D3E0">22/12 14:22<span class="pcmsc-who pcmsc-who-nos">Nós</span></td><td style="color:#E7EDF4;font-weight:600">Júnior</td><td style="color:#C7D3E0">Maringá</td><td class="pcmsc-ch" style="color:#4ADE91">WhatsApp</td></tr>
-        <tr><td style="font-weight:700;color:#F4F7FA">Patrícia Gomes</td><td style="color:#8FA1B5">22/12 13:50</td><td style="color:#C7D3E0">22/12 14:35<span class="pcmsc-who pcmsc-who-nos">Nós</span></td><td style="color:#E7EDF4;font-weight:600">Nice</td><td style="color:#C7D3E0">Floresta</td><td class="pcmsc-ch" style="color:#E88BC2">Instagram</td></tr>
-        <tr><td style="font-weight:700;color:#F4F7FA">Diego Martins</td><td style="color:#8FA1B5">22/12 14:30</td><td style="color:#C7D3E0">22/12 14:39<span class="pcmsc-who pcmsc-who-nos">Nós</span></td><td style="color:#E7EDF4;font-weight:600">Dani</td><td style="color:#C7D3E0">Mandaguaçu</td><td class="pcmsc-ch" style="color:#4ADE91">WhatsApp</td></tr>
-        <tr><td style="font-weight:700;color:#F4F7FA">Rafael Teixeira</td><td style="color:#8FA1B5">22/12 14:41</td><td style="color:#C7D3E0">22/12 14:42<span class="pcmsc-who pcmsc-who-nos">Nós</span></td><td><span class="pcmsc-ia">IA</span></td><td style="color:#C7D3E0">Maringá</td><td class="pcmsc-ch" style="color:#4ADE91">WhatsApp</td></tr>
-        <tr><td style="font-weight:700;color:#F4F7FA">Fernanda Costa</td><td style="color:#8FA1B5">22/12 14:30</td><td style="color:#C7D3E0">22/12 14:43<span class="pcmsc-who pcmsc-who-nos">Nós</span></td><td style="color:#E7EDF4;font-weight:600">Jaqueline</td><td style="color:#C7D3E0">Floresta</td><td class="pcmsc-ch" style="color:#E88BC2">Instagram</td></tr>
-        <tr><td style="font-weight:700;color:#F4F7FA">Camila Rezende</td><td style="color:#8FA1B5">22/12 14:44</td><td style="color:#C7D3E0">22/12 14:44<span class="pcmsc-who pcmsc-who-cli">Cliente</span></td><td><span class="pcmsc-ia">IA</span></td><td style="color:#C7D3E0">Mandaguaçu</td><td class="pcmsc-ch" style="color:#6FA8E8">Facebook</td></tr>
-      </tbody>
-    </table>
+
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px">
+      <div class="pcmsc-glass pcmsc-stat"><b id="pcmscStTotal">—</b><span>conversas aguardando</span></div>
+      <div class="pcmsc-glass pcmsc-stat"><b id="pcmscStPend" style="color:#FFCE7A">—</b><span>com status pendente</span></div>
+      <div class="pcmsc-glass pcmsc-stat"><b id="pcmscStIa" style="color:#8FE2FF">—</b><span>com a IA agora</span></div>
+    </div>
+
+    <div class="pcmsc-glass pcmsc-board">
+      <div class="scroller">
+        <table class="pcmsc-t">
+          <thead><tr>
+            <th scope="col" class="sortable" data-sort="cliente" style="width:16%">Cliente<span class="arrow">⇅</span></th>
+            <th scope="col" class="sortable" data-sort="contato" style="width:10%">1º contato<span class="arrow">⇅</span></th>
+            <th scope="col" class="sortable" data-sort="atividade" style="width:13%">Última atividade<span class="arrow">⇅</span></th>
+            <th scope="col" class="sortable" data-sort="espera" style="width:11%">Tempo de espera<span class="arrow">⇅</span></th>
+            <th scope="col" class="sortable" data-sort="agente" style="width:13%">Agente<span class="arrow">⇅</span></th>
+            <th scope="col" class="sortable" data-sort="filial" style="width:12%">Filial<span class="arrow">⇅</span></th>
+            <th scope="col" class="sortable" data-sort="origem" style="width:11%">Origem<span class="arrow">⇅</span></th>
+            <th scope="col" style="width:8%"></th>
+          </tr></thead>
+          <tbody id="pcmscTbody"><tr><td colspan="8" class="pcmsc-empty">carregando dados reais da conta 68…</td></tr></tbody>
+        </table>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -614,6 +660,7 @@ setInterval(loadAll, 60000); // auto-refresh a cada 1 min (o sync do worker roda
     if (pwInput.value === PASSWORD) {
       closeModal();
       panel.classList.add("show");
+      if (window.pcmscLoad) window.pcmscLoad();
     } else {
       err.classList.add("show");
     }
@@ -624,6 +671,193 @@ setInterval(loadAll, 60000); // auto-refresh a cada 1 min (o sync do worker roda
   if (enterBtn) enterBtn.addEventListener("click", tryEnter);
   if (pwInput) pwInput.addEventListener("keydown", function(e){ if (e.key === "Enter") tryEnter(); });
   if (backBtn) backBtn.addEventListener("click", function(){ panel.classList.remove("show"); });
+})();
+
+/* Painel Comercial — dados reais (Chatwoot conta 68, via n8n) */
+(function(){
+  var PCMSC_WEBHOOK = "https://n8n-webhook.integracao-ls.site/webhook/msc-painel-comercial";
+  var panel = document.getElementById("pcmscPanel");
+  var tbody = document.getElementById("pcmscTbody");
+  var stamp = document.getElementById("pcmscStamp");
+  var countEl = document.getElementById("pcmscFilCount");
+  var stTotal = document.getElementById("pcmscStTotal");
+  var stPend = document.getElementById("pcmscStPend");
+  var stIa = document.getElementById("pcmscStIa");
+
+  var pillFilial = document.getElementById("pcmscFilFilial");
+  var pillAgente = document.getElementById("pcmscFilAgente");
+  var pillOrigem = document.getElementById("pcmscFilOrigem");
+  var togIa = document.getElementById("pcmscFilIa");
+  var clearBtn = document.getElementById("pcmscFilClear");
+
+  var state = { filial: "Todas", agente: "Todos", origem: "Todas", somenteIa: false };
+  var sortState = { key: null, dir: 1 };
+  var cache = [];
+  var loaded = false;
+
+  function esc(s){
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+      return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c];
+    });
+  }
+  function fmtDate(epoch){
+    if (!epoch) return "—";
+    var d = new Date(epoch * 1000);
+    if (isNaN(d.getTime())) return "—";
+    return d.toLocaleString("pt-BR", { day:"2-digit", month:"2-digit", hour:"2-digit", minute:"2-digit" });
+  }
+  function fmtEspera(min){
+    if (min === null || min === undefined || min < 0) return { label:"—", cls:"pcmsc-esp-none", dot:false };
+    if (min === 0) return { label:"agora", cls:"pcmsc-esp-ok", dot:true };
+    if (min < 60) return { label:min + " min", cls: min < 16 ? "pcmsc-esp-ok" : (min < 30 ? "pcmsc-esp-warn" : "pcmsc-esp-risk"), dot:true };
+    if (min < 1440) return { label: Math.floor(min/60) + "h" + (min % 60 ? (min % 60) + "min" : ""), cls:"pcmsc-esp-risk", dot:true };
+    return { label: Math.floor(min/1440) + "d " + Math.floor((min % 1440)/60) + "h", cls:"pcmsc-esp-risk", dot:true };
+  }
+  function origemChip(o){
+    if (o === "WhatsApp") return "pcmsc-chip-wa";
+    if (o === "Instagram") return "pcmsc-chip-ig";
+    if (o === "Facebook") return "pcmsc-chip-fb";
+    return "pcmsc-chip-ag";
+  }
+
+  function renderRows(){
+    if (!cache.length){
+      tbody.innerHTML = '<tr><td colspan="8" class="pcmsc-empty">nenhuma conversa aguardando agora</td></tr>';
+      if (countEl) countEl.textContent = "0 de 0";
+      return;
+    }
+    tbody.innerHTML = cache.map(function(r){
+      var esp = fmtEspera(r.espera_min);
+      var dot = esp.dot ? '<span class="dot"></span>' : "";
+      var agChip = r.agente === "IA" ? '<span class="pcmsc-chip pcmsc-chip-ia">IA</span>' : '<span class="pcmsc-chip pcmsc-chip-ag">' + esc(r.agente) + '</span>';
+      var ogChip = '<span class="pcmsc-chip ' + origemChip(r.origem) + '">' + esc(r.origem) + '</span>';
+      var cliBadge = (r.espera_min != null && r.espera_min >= 0) ? ' <span class="pcmsc-chip pcmsc-chip-cli">Cliente</span>' : "";
+      return '<tr data-filial="' + esc(r.filial) + '" data-agente="' + esc(r.agente) + '" data-ia="' + (r.agente === "IA" ? "1" : "0") + '" data-origem="' + esc(r.origem) + '"' +
+        ' data-cliente="' + esc((r.cliente || "").toLowerCase()) + '" data-contato="' + (r.contato_em || 0) + '" data-atividade="' + (r.ultima_atividade || 0) + '" data-espera="' + (r.espera_min == null ? -1 : r.espera_min) + '">' +
+        '<td style="font-weight:700;color:#fff">' + esc(r.cliente) + '</td>' +
+        '<td style="color:var(--mut)">' + fmtDate(r.contato_em) + '</td>' +
+        '<td>' + fmtDate(r.ultima_atividade) + cliBadge + '</td>' +
+        '<td><span class="pcmsc-esp ' + esp.cls + '">' + dot + esp.label + '</span></td>' +
+        '<td>' + agChip + '</td>' +
+        '<td>' + esc(r.filial) + '</td>' +
+        '<td>' + ogChip + '</td>' +
+        '<td><a href="' + esc(r.chatwoot_url) + '" target="_blank" rel="noopener" class="pcmsc-openbtn">Abrir ↗</a></td>' +
+        '</tr>';
+    }).join("");
+    applyFilters();
+    applySort();
+  }
+
+  function uniqueVals(attr){
+    var rows = Array.prototype.slice.call(tbody.querySelectorAll("tr[data-filial]"));
+    var seen = {};
+    rows.forEach(function(r){ var v = r.dataset[attr]; if (v) seen[v] = true; });
+    return Object.keys(seen).sort();
+  }
+  function closeAllDd(){
+    document.querySelectorAll(".pcmsc-dd").forEach(function(d){ d.classList.remove("show"); });
+  }
+  function buildDropdown(pill, options, onPick){
+    var old = pill.querySelector(".pcmsc-dd");
+    if (old) old.remove();
+    var dd = document.createElement("div");
+    dd.className = "pcmsc-dd";
+    options.forEach(function(opt){
+      var o = document.createElement("div");
+      o.className = "opt";
+      o.textContent = opt;
+      o.addEventListener("click", function(e){ e.stopPropagation(); onPick(opt); closeAllDd(); });
+      dd.appendChild(o);
+    });
+    pill.appendChild(dd);
+    return dd;
+  }
+  function rebuildDropdowns(){
+    var ddFilial = buildDropdown(pillFilial, ["Todas"].concat(uniqueVals("filial")), function(v){
+      state.filial = v; pillFilial.querySelector("[data-val]").textContent = v; applyFilters();
+    });
+    var ddAgente = buildDropdown(pillAgente, ["Todos"].concat(uniqueVals("agente")), function(v){
+      state.agente = v; pillAgente.querySelector("[data-val]").textContent = v; applyFilters();
+    });
+    var ddOrigem = buildDropdown(pillOrigem, ["Todas"].concat(uniqueVals("origem")), function(v){
+      state.origem = v; pillOrigem.querySelector("[data-val]").textContent = v; applyFilters();
+    });
+    pillFilial.onclick = function(e){ e.stopPropagation(); var o = ddFilial.classList.contains("show"); closeAllDd(); if (!o) ddFilial.classList.add("show"); };
+    pillAgente.onclick = function(e){ e.stopPropagation(); var o = ddAgente.classList.contains("show"); closeAllDd(); if (!o) ddAgente.classList.add("show"); };
+    pillOrigem.onclick = function(e){ e.stopPropagation(); var o = ddOrigem.classList.contains("show"); closeAllDd(); if (!o) ddOrigem.classList.add("show"); };
+  }
+  function applyFilters(){
+    var rows = Array.prototype.slice.call(tbody.querySelectorAll("tr[data-filial]"));
+    var shown = 0;
+    rows.forEach(function(r){
+      var okFilial = state.filial === "Todas" || r.dataset.filial === state.filial;
+      var okAgente = state.agente === "Todos" || r.dataset.agente === state.agente;
+      var okOrigem = state.origem === "Todas" || r.dataset.origem === state.origem;
+      var okIa = !state.somenteIa || r.dataset.ia === "1";
+      var vis = okFilial && okAgente && okOrigem && okIa;
+      r.style.display = vis ? "" : "none";
+      if (vis) shown++;
+    });
+    if (countEl) countEl.textContent = shown + " de " + rows.length;
+  }
+  function applySort(){
+    if (!sortState.key) return;
+    var rows = Array.prototype.slice.call(tbody.querySelectorAll("tr[data-filial]"));
+    rows.sort(function(a, b){
+      var va = a.dataset[sortState.key], vb = b.dataset[sortState.key];
+      var na = parseFloat(va), nb = parseFloat(vb);
+      if (!isNaN(na) && !isNaN(nb)) { va = na; vb = nb; }
+      if (va < vb) return -1 * sortState.dir;
+      if (va > vb) return 1 * sortState.dir;
+      return 0;
+    }).forEach(function(r){ tbody.appendChild(r); });
+  }
+
+  if (togIa) togIa.addEventListener("click", function(){
+    state.somenteIa = !state.somenteIa;
+    togIa.querySelector(".chk").classList.toggle("on", state.somenteIa);
+    applyFilters();
+  });
+  if (clearBtn) clearBtn.addEventListener("click", function(){
+    state.filial = "Todas"; state.agente = "Todos"; state.origem = "Todas"; state.somenteIa = false;
+    pillFilial.querySelector("[data-val]").textContent = "Todas";
+    pillAgente.querySelector("[data-val]").textContent = "Todos";
+    pillOrigem.querySelector("[data-val]").textContent = "Todas";
+    togIa.querySelector(".chk").classList.remove("on");
+    applyFilters();
+  });
+  document.querySelectorAll("#pcmscPanel th.sortable").forEach(function(th){
+    th.addEventListener("click", function(){
+      var key = th.dataset.sort;
+      if (sortState.key === key) { sortState.dir *= -1; } else { sortState.key = key; sortState.dir = 1; }
+      document.querySelectorAll("#pcmscPanel th.sortable .arrow").forEach(function(a){ a.classList.remove("active"); a.textContent = "⇅"; });
+      var arrow = th.querySelector(".arrow");
+      if (arrow) { arrow.classList.add("active"); arrow.textContent = sortState.dir === 1 ? "▲" : "▼"; }
+      applySort();
+    });
+  });
+  document.addEventListener("click", closeAllDd);
+
+  window.pcmscLoad = function(){
+    if (stamp) stamp.textContent = loaded ? "atualizando…" : "carregando…";
+    fetch(PCMSC_WEBHOOK, { cache: "no-store" }).then(function(res){
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      return res.json();
+    }).then(function(data){
+      cache = Array.isArray(data.rows) ? data.rows : [];
+      loaded = true;
+      renderRows();
+      rebuildDropdowns();
+      if (stTotal) stTotal.textContent = cache.length;
+      if (stPend) stPend.textContent = cache.filter(function(r){ return r.status === "pending"; }).length;
+      if (stIa) stIa.textContent = cache.filter(function(r){ return r.agente === "IA"; }).length;
+      if (stamp) stamp.textContent = data.updatedAt ? ("atualizado às " + new Date(data.updatedAt).toLocaleString("pt-BR", { hour:"2-digit", minute:"2-digit" })) : "atualizado agora";
+    }).catch(function(e){
+      if (stamp) stamp.textContent = "erro ao carregar (" + e.message + ")";
+      if (!loaded) tbody.innerHTML = '<tr><td colspan="8" class="pcmsc-empty">não foi possível carregar os dados reais agora. Tente atualizar a página.</td></tr>';
+    });
+  };
+  setInterval(function(){ if (panel.classList.contains("show")) window.pcmscLoad(); }, 60000);
 })();
 </script>
 </body>
