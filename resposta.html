@@ -610,6 +610,7 @@ setInterval(loadAll, 60000); // auto-refresh a cada 1 min (o sync do worker roda
       <div class="pcmsc-pill" id="pcmscFilFilial">Filial: <span data-val style="color:#fff">Todas</span></div>
       <div class="pcmsc-pill" id="pcmscFilAgente">Agente: <span data-val style="color:#fff">Todos</span></div>
       <div class="pcmsc-pill" id="pcmscFilOrigem">Origem: <span data-val style="color:#fff">Todas</span></div>
+      <div class="pcmsc-pill" id="pcmscSortPill">Ordenar por: <span data-val style="color:#fff">Tempo de espera ▼</span></div>
       <div class="pcmsc-toggle" id="pcmscFilIa"><span class="chk"></span> Somente com a IA</div>
       <div style="margin-left:auto;display:flex;align-items:center;gap:16px">
         <span id="pcmscFilCount" style="font-size:12px;color:var(--mut);font-weight:600"></span>
@@ -661,6 +662,7 @@ setInterval(loadAll, 60000); // auto-refresh a cada 1 min (o sync do worker roda
       <div class="pcmsc-pill" id="pcmscHistFilFilial">Filial: <span data-val style="color:#fff">Todas</span></div>
       <div class="pcmsc-pill" id="pcmscHistFilAgente">Resolvido por: <span data-val style="color:#fff">Todos</span></div>
       <div class="pcmsc-pill" id="pcmscHistFilOrigem">Origem: <span data-val style="color:#fff">Todas</span></div>
+      <div class="pcmsc-pill" id="pcmscHistSortPill">Ordenar por: <span data-val style="color:#fff">Resolvido em ▼</span></div>
       <div style="margin-left:auto;display:flex;align-items:center;gap:16px">
         <span id="pcmscHistFilCount" style="font-size:12px;color:var(--mut);font-weight:600"></span>
         <span id="pcmscHistFilClear" style="font-size:12.5px;font-weight:700;color:#6ED4F2;cursor:pointer">Limpar filtros</span>
@@ -748,11 +750,24 @@ setInterval(loadAll, 60000); // auto-refresh a cada 1 min (o sync do worker roda
   var pillFilial = document.getElementById("pcmscFilFilial");
   var pillAgente = document.getElementById("pcmscFilAgente");
   var pillOrigem = document.getElementById("pcmscFilOrigem");
+  var pillSort = document.getElementById("pcmscSortPill");
   var togIa = document.getElementById("pcmscFilIa");
   var clearBtn = document.getElementById("pcmscFilClear");
 
+  var sortColumns = [
+    { key: "cliente", label: "Cliente" },
+    { key: "contato", label: "1º contato" },
+    { key: "atividade", label: "Última atividade" },
+    { key: "espera", label: "Tempo de espera" },
+    { key: "agente", label: "Agente" },
+    { key: "filial", label: "Filial" },
+    { key: "origem", label: "Origem" }
+  ];
+  var sortLabelByKey = {};
+  sortColumns.forEach(function(c){ sortLabelByKey[c.key] = c.label; });
+
   var state = { filial: "Todas", agente: "Todos", origem: "Todas", somenteIa: false };
-  var sortState = { key: null, dir: 1 };
+  var sortState = { key: "espera", dir: -1 };
   var cache = [];
   var loaded = false;
 
@@ -873,6 +888,23 @@ setInterval(loadAll, 60000); // auto-refresh a cada 1 min (o sync do worker roda
       return 0;
     }).forEach(function(r){ tbody.appendChild(r); });
   }
+  function syncSortUi(){
+    document.querySelectorAll("#pcmscPanel th.sortable .arrow").forEach(function(a){ a.classList.remove("active"); a.textContent = "⇅"; });
+    var activeTh = document.querySelector('#pcmscPanel th.sortable[data-sort="' + sortState.key + '"]');
+    if (activeTh) {
+      var arrow = activeTh.querySelector(".arrow");
+      if (arrow) { arrow.classList.add("active"); arrow.textContent = sortState.dir === 1 ? "▲" : "▼"; }
+    }
+    if (pillSort) {
+      var lbl = (sortLabelByKey[sortState.key] || sortState.key) + (sortState.dir === 1 ? " ▲" : " ▼");
+      pillSort.querySelector("[data-val]").textContent = lbl;
+    }
+  }
+  function setSort(key){
+    if (sortState.key === key) { sortState.dir *= -1; } else { sortState.key = key; sortState.dir = 1; }
+    syncSortUi();
+    applySort();
+  }
 
   if (togIa) togIa.addEventListener("click", function(){
     state.somenteIa = !state.somenteIa;
@@ -887,14 +919,17 @@ setInterval(loadAll, 60000); // auto-refresh a cada 1 min (o sync do worker roda
     togIa.querySelector(".chk").classList.remove("on");
     applyFilters();
   });
+  if (pillSort) {
+    var ddSort = buildDropdown(pillSort, sortColumns.map(function(c){ return c.label; }), function(label){
+      var col = sortColumns.filter(function(c){ return c.label === label; })[0];
+      if (col) setSort(col.key);
+    });
+    pillSort.onclick = function(e){ e.stopPropagation(); var o = ddSort.classList.contains("show"); closeAllDd(); if (!o) ddSort.classList.add("show"); };
+  }
+  syncSortUi();
   document.querySelectorAll("#pcmscPanel th.sortable").forEach(function(th){
     th.addEventListener("click", function(){
-      var key = th.dataset.sort;
-      if (sortState.key === key) { sortState.dir *= -1; } else { sortState.key = key; sortState.dir = 1; }
-      document.querySelectorAll("#pcmscPanel th.sortable .arrow").forEach(function(a){ a.classList.remove("active"); a.textContent = "⇅"; });
-      var arrow = th.querySelector(".arrow");
-      if (arrow) { arrow.classList.add("active"); arrow.textContent = sortState.dir === 1 ? "▲" : "▼"; }
-      applySort();
+      setSort(th.dataset.sort);
     });
   });
   document.addEventListener("click", closeAllDd);
@@ -935,7 +970,19 @@ setInterval(loadAll, 60000); // auto-refresh a cada 1 min (o sync do worker roda
   var pillFilial = document.getElementById("pcmscHistFilFilial");
   var pillAgente = document.getElementById("pcmscHistFilAgente");
   var pillOrigem = document.getElementById("pcmscHistFilOrigem");
+  var pillSort = document.getElementById("pcmscHistSortPill");
   var clearBtn = document.getElementById("pcmscHistFilClear");
+
+  var sortColumns = [
+    { key: "cliente", label: "Cliente" },
+    { key: "resolvido", label: "Resolvido em" },
+    { key: "espera", label: "Esperou antes de resolver" },
+    { key: "agente", label: "Resolvido por" },
+    { key: "filial", label: "Filial" },
+    { key: "origem", label: "Origem" }
+  ];
+  var sortLabelByKey = {};
+  sortColumns.forEach(function(c){ sortLabelByKey[c.key] = c.label; });
 
   var state = { filial: "Todas", agente: "Todos", origem: "Todas" };
   var sortState = { key: "resolvido", dir: -1 };
@@ -1061,6 +1108,23 @@ setInterval(loadAll, 60000); // auto-refresh a cada 1 min (o sync do worker roda
       return 0;
     }).forEach(function(r){ tbody.appendChild(r); });
   }
+  function syncSortUi(){
+    document.querySelectorAll("#pcmscHistPanel th.sortable .arrow").forEach(function(a){ a.classList.remove("active"); a.textContent = "⇅"; });
+    var activeTh = document.querySelector('#pcmscHistPanel th.sortable[data-sort="' + sortState.key + '"]');
+    if (activeTh) {
+      var arrow = activeTh.querySelector(".arrow");
+      if (arrow) { arrow.classList.add("active"); arrow.textContent = sortState.dir === 1 ? "▲" : "▼"; }
+    }
+    if (pillSort) {
+      var lbl = (sortLabelByKey[sortState.key] || sortState.key) + (sortState.dir === 1 ? " ▲" : " ▼");
+      pillSort.querySelector("[data-val]").textContent = lbl;
+    }
+  }
+  function setSort(key){
+    if (sortState.key === key) { sortState.dir *= -1; } else { sortState.key = key; sortState.dir = 1; }
+    syncSortUi();
+    applySort();
+  }
 
   if (clearBtn) clearBtn.addEventListener("click", function(){
     state.filial = "Todas"; state.agente = "Todos"; state.origem = "Todas";
@@ -1069,14 +1133,17 @@ setInterval(loadAll, 60000); // auto-refresh a cada 1 min (o sync do worker roda
     pillOrigem.querySelector("[data-val]").textContent = "Todas";
     applyFilters();
   });
+  if (pillSort) {
+    var ddSort = buildDropdown(pillSort, sortColumns.map(function(c){ return c.label; }), function(label){
+      var col = sortColumns.filter(function(c){ return c.label === label; })[0];
+      if (col) setSort(col.key);
+    });
+    pillSort.onclick = function(e){ e.stopPropagation(); var o = ddSort.classList.contains("show"); closeAllDd(); if (!o) ddSort.classList.add("show"); };
+  }
+  syncSortUi();
   document.querySelectorAll("#pcmscHistPanel th.sortable").forEach(function(th){
     th.addEventListener("click", function(){
-      var key = th.dataset.sort;
-      if (sortState.key === key) { sortState.dir *= -1; } else { sortState.key = key; sortState.dir = 1; }
-      document.querySelectorAll("#pcmscHistPanel th.sortable .arrow").forEach(function(a){ a.classList.remove("active"); a.textContent = "⇅"; });
-      var arrow = th.querySelector(".arrow");
-      if (arrow) { arrow.classList.add("active"); arrow.textContent = sortState.dir === 1 ? "▲" : "▼"; }
-      applySort();
+      setSort(th.dataset.sort);
     });
   });
   document.addEventListener("click", closeAllDd);
