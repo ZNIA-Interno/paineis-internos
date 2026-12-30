@@ -234,6 +234,31 @@
   .pcmsc-esp-none{color:var(--mut); font-weight:600}
   .pcmsc-openbtn{display:inline-flex; align-items:center; gap:5px; background:rgba(255,214,107,.14); color:var(--a1); border:1px solid rgba(255,214,107,.35); border-radius:8px; padding:5px 10px; font-size:11.5px; font-weight:700; text-decoration:none; white-space:nowrap; transition:background .15s}
   .pcmsc-openbtn:hover{background:rgba(255,214,107,.26)}
+  .pcmsc-auditbtn{display:inline-flex; align-items:center; gap:5px; background:rgba(143,226,255,.12); color:#8FE2FF; border:1px solid rgba(143,226,255,.3); border-radius:8px; padding:5px 10px; font-size:11.5px; font-weight:700; white-space:nowrap; cursor:pointer; transition:background .15s}
+  .pcmsc-auditbtn:hover{background:rgba(143,226,255,.22)}
+  /* Auditoria IA — modal (adicionado) */
+  .pcmsc-aud-scrim{display:none; position:fixed; inset:0; background:rgba(5,6,12,.6); backdrop-filter:blur(3px); -webkit-backdrop-filter:blur(3px); z-index:300; align-items:center; justify-content:center}
+  .pcmsc-aud-scrim.show{display:flex}
+  .pcmsc-aud-modal{width:620px; max-width:92vw; max-height:84vh; display:flex; flex-direction:column; overflow:hidden; box-sizing:border-box;
+    border-radius:20px; background:linear-gradient(145deg,rgba(255,255,255,.09),rgba(255,255,255,.03)); border:1px solid rgba(255,255,255,.14);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.12), 0 30px 80px rgba(0,0,0,.5); font-family:'Figtree','Inter',-apple-system,sans-serif;
+    animation:pcmscAudIn .28s cubic-bezier(.2,.8,.2,1)}
+  @keyframes pcmscAudIn{from{opacity:0; transform:translateY(12px) scale(.98)} to{opacity:1; transform:none}}
+  .pcmsc-aud-modal *{box-sizing:border-box}
+  .pcmsc-aud-head{padding:22px 26px 16px; border-bottom:1px solid rgba(255,255,255,.08); display:flex; align-items:flex-start; justify-content:space-between; gap:14px}
+  .pcmsc-aud-head h2{margin:0 0 3px; font-size:19px; font-weight:800; font-family:'Bricolage Grotesque','Figtree',sans-serif; color:#fff}
+  .pcmsc-aud-head .sub{font-size:12px; color:var(--mut)}
+  .pcmsc-aud-x{width:30px; height:30px; flex:none; border-radius:9px; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.1); display:flex; align-items:center; justify-content:center; color:var(--mut); font-size:14px; cursor:pointer}
+  .pcmsc-aud-verdicts{display:flex; gap:8px; flex-wrap:wrap; margin-top:10px}
+  .pcmsc-aud-v{font-weight:700; font-size:11.5px; padding:5px 12px; border-radius:999px}
+  .pcmsc-aud-v-ok{background:var(--pos-soft); color:var(--pos-ink); border:1px solid rgba(95,223,160,.3)}
+  .pcmsc-aud-v-risk{background:var(--risk-soft); color:var(--risk-ink); border:1px solid rgba(255,142,142,.35)}
+  .pcmsc-aud-body{padding:20px 26px 24px; overflow-y:auto}
+  .pcmsc-aud-card{border-radius:16px; padding:17px 19px; background:linear-gradient(145deg,rgba(255,255,255,.055),rgba(255,255,255,.015)); border:1px solid rgba(255,255,255,.1)}
+  .pcmsc-aud-card h3{margin:0 0 9px; font-size:10.5px; text-transform:uppercase; letter-spacing:.06em; color:var(--mut); font-weight:700}
+  .pcmsc-aud-card p{margin:0; font-size:14px; line-height:1.6; color:#D7E2F2}
+  .pcmsc-aud-foot{padding:13px 26px; border-top:1px solid rgba(255,255,255,.08); display:flex; justify-content:flex-end; font-size:11.5px; color:var(--mut)}
+  .pcmsc-aud-foot b{color:#D7E2F2; font-weight:700}
   .pcmsc-board{flex:1; min-height:0; padding:14px 16px; display:flex; flex-direction:column; overflow:hidden}
   .pcmsc-board .scroller{flex:1; min-height:0; overflow:auto}
   .pcmsc-empty{color:var(--mut); font-size:13px; padding:24px; text-align:center}
@@ -751,6 +776,29 @@ $('btnRefresh').addEventListener('click', ()=>loadAll(true));
   </div>
 </div>
 
+<!-- Auditoria IA — modal (adicionado) -->
+<div class="pcmsc-aud-scrim" id="pcmscAudScrim">
+  <div class="pcmsc-aud-modal">
+    <div class="pcmsc-aud-head">
+      <div>
+        <h2 id="pcmscAudTitle">Auditoria</h2>
+        <div class="sub" id="pcmscAudSub"></div>
+        <div class="pcmsc-aud-verdicts" id="pcmscAudVerdicts"></div>
+      </div>
+      <div class="pcmsc-aud-x" id="pcmscAudClose">✕</div>
+    </div>
+    <div class="pcmsc-aud-body">
+      <div class="pcmsc-aud-card">
+        <h3>Resumo do atendimento</h3>
+        <p id="pcmscAudResumo"></p>
+      </div>
+    </div>
+    <div class="pcmsc-aud-foot">
+      <span id="pcmscAudQuando"></span>
+    </div>
+  </div>
+</div>
+
 <script>
 function pcmscAnimateNumber(el, val){
   if (!el) return;
@@ -1098,11 +1146,12 @@ function pcmscAnimateNumber(el, val){
       if (countEl) countEl.textContent = "0 de 0";
       return;
     }
-    tbody.innerHTML = cache.map(function(r){
+    tbody.innerHTML = cache.map(function(r, i){
       var esp = fmtEspera(r.espera_min_antes_resolver);
       var dot = esp.dot ? '<span class="dot"></span>' : "";
       var agChip = r.agente === "IA" ? '<span class="pcmsc-chip pcmsc-chip-ia">IA</span>' : '<span class="pcmsc-chip pcmsc-chip-ag">' + esc(r.agente) + '</span>';
       var ogChip = '<span class="pcmsc-chip ' + origemChip(r.origem) + '">' + esc(r.origem) + '</span>';
+      var audBtn = r.auditoria ? '<button type="button" class="pcmsc-auditbtn" data-aud-idx="' + i + '">Auditoria</button>' : "";
       return '<tr data-filial="' + esc(r.filial) + '" data-agente="' + esc(r.agente) + '" data-origem="' + esc(r.origem) + '"' +
         ' data-cliente="' + esc((r.cliente || "").toLowerCase()) + '" data-resolvido="' + (r.resolvido_em || 0) + '" data-espera="' + (r.espera_min_antes_resolver == null ? -1 : r.espera_min_antes_resolver) + '">' +
         '<td style="font-weight:700;color:#fff">' + esc(r.cliente) + '</td>' +
@@ -1111,12 +1160,48 @@ function pcmscAnimateNumber(el, val){
         '<td>' + agChip + '</td>' +
         '<td>' + esc(r.filial) + '</td>' +
         '<td>' + ogChip + '</td>' +
-        '<td><a href="' + esc(r.chatwoot_url) + '" target="_blank" rel="noopener" class="pcmsc-openbtn">Abrir ↗</a></td>' +
+        '<td style="display:flex;gap:6px;flex-wrap:wrap"><a href="' + esc(r.chatwoot_url) + '" target="_blank" rel="noopener" class="pcmsc-openbtn">Abrir ↗</a>' + audBtn + '</td>' +
         '</tr>';
     }).join("");
     applyFilters();
     applySort();
   }
+
+  var audScrim = document.getElementById("pcmscAudScrim");
+  var audTitle = document.getElementById("pcmscAudTitle");
+  var audSub = document.getElementById("pcmscAudSub");
+  var audVerdicts = document.getElementById("pcmscAudVerdicts");
+  var audResumo = document.getElementById("pcmscAudResumo");
+  var audQuando = document.getElementById("pcmscAudQuando");
+  var audClose = document.getElementById("pcmscAudClose");
+
+  function openAuditModal(r){
+    var a = r.auditoria;
+    if (!a) return;
+    audTitle.textContent = "Auditoria — " + (r.cliente || "Cliente");
+    audSub.textContent = (r.filial || "—") + " · " + (r.agente || "—") + (r.conversation_id ? (" · conversa #" + r.conversation_id) : "");
+    var chips = [];
+    chips.push(a.ia_seguiu_prompt
+      ? '<span class="pcmsc-aud-v pcmsc-aud-v-ok">Seguiu o prompt</span>'
+      : '<span class="pcmsc-aud-v pcmsc-aud-v-risk">Não seguiu o prompt</span>');
+    chips.push(a.ia_alucinou_ou_fugiu_do_prompt
+      ? '<span class="pcmsc-aud-v pcmsc-aud-v-risk">Alucinou ou fugiu do prompt</span>'
+      : '<span class="pcmsc-aud-v pcmsc-aud-v-ok">Sem alucinação</span>');
+    audVerdicts.innerHTML = chips.join("");
+    audResumo.textContent = a.resumo_atendimento || "(sem resumo)";
+    audQuando.textContent = "auditado " + (a.auditado_em ? fmtDate(a.auditado_em) : "—");
+    audScrim.classList.add("show");
+  }
+  function closeAuditModal(){ if (audScrim) audScrim.classList.remove("show"); }
+  tbody.addEventListener("click", function(e){
+    var btn = e.target.closest ? e.target.closest("[data-aud-idx]") : null;
+    if (!btn) return;
+    var r = cache[Number(btn.getAttribute("data-aud-idx"))];
+    if (r) openAuditModal(r);
+  });
+  if (audClose) audClose.addEventListener("click", closeAuditModal);
+  if (audScrim) audScrim.addEventListener("click", function(e){ if (e.target === audScrim) closeAuditModal(); });
+  document.addEventListener("keydown", function(e){ if (e.key === "Escape") closeAuditModal(); });
 
   function uniqueVals(attr){
     var rows = Array.prototype.slice.call(tbody.querySelectorAll("tr[data-filial]"));
